@@ -5,7 +5,7 @@
 |------|--------|----------------|
 | David Knauer | david.knauer@study.thws.de | 5124063 |
 | Niklas Haase | niklas.haase@study.thws.de | 5124066 |
-| Augustin Tchoupougouonyim | augustin.tchoupougouonyim@study.thws.de | 5123107 |
+| Augustin Tchoupou Gouonyim | augustin.tchoupougouonyim@study.thws.de | 5123107 |
 | Gülsüm Erboğa | guelsuem.erboga@study.thws.de | 5123071 |
 
 ---
