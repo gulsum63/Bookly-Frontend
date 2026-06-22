@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 export default function Header({ setIsMobileOpen }) {
-  const { theme, setTheme, language } = useApp();
+  const { theme, setTheme, language, setLanguage } = useApp();
   const location = useLocation();
   const t = translations[language];
 
@@ -87,14 +87,10 @@ export default function Header({ setIsMobileOpen }) {
         <button
           className="bg-none border-none text-text-secondary hover:text-text-primary cursor-pointer flex items-center gap-1 transition-colors duration-100"
           onClick={toggleLanguage}
-          title={
-            language === "de" ? "Switch to English" : "Auf Deutsch wechseln"
-          }
+          title={language === "de" ? "Switch to English" : "Auf Deutsch wechseln"}
         >
           <Languages size={18} />
-          <span className="text-[0.85rem] font-bold">
-            {language.toUpperCase()}
-          </span>
+          <span className="text-[0.85rem] font-bold">{language.toUpperCase()}</span>
         </button>
 
         <button className="bg-accent-primary text-white light:text-text-primary border-2 border-border-color shadow-sm rounded-sm px-4 py-1.5 font-bold inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-md hover:shadow-shadow-color active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_var(--shadow-color)]">

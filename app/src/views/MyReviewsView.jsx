@@ -47,9 +47,7 @@ export default function MyReviewsView() {
         <h2 className="text-2xl font-black font-heading text-text-primary tracking-tight">
           {t.myReviewsHeader} (sarah_read)
         </h2>
-        <p className="text-sm text-text-secondary mt-1">
-          {t.myReviewsSub}
-        </p>
+        <p className="text-sm text-text-secondary mt-1">{t.myReviewsSub}</p>
       </div>
 
       <div className="grid grid-cols-3 max-md:grid-cols-1 gap-6 mb-8">
@@ -65,13 +63,7 @@ export default function MyReviewsView() {
 
         <div className="bg-bg-card border-2 border-border-color p-6 rounded shadow-md flex items-center gap-4">
           <div className="w-12 h-12 rounded border-2 border-border-color shadow-[2px_2px_0px_0px_var(--shadow-color)] flex items-center justify-center font-bold text-xl bg-rating-color/10 text-rating-color">
-            <Star
-              style={{
-                fill: "var(--rating-color)",
-                color: "var(--rating-color)",
-              }}
-              size={20}
-            />
+            <Star style={{ fill: "var(--rating-color)", color: "var(--rating-color)" }} size={20} />
           </div>
           <div className="flex flex-col">
             <span className="text-2xl font-black text-text-primary font-heading leading-tight">4.7 ⭐</span>
@@ -96,7 +88,6 @@ export default function MyReviewsView() {
         {myReviews.map((review) => {
           const book = getBookForReview(review.bookId);
           if (!book) return null;
-
           return (
             <div
               key={review.id}
@@ -107,32 +98,21 @@ export default function MyReviewsView() {
                   <Link to={`/book/${book.id}`} className="text-base font-bold font-heading text-accent-primary hover:underline no-underline">
                     {book.title}
                   </Link>
-                  <span className="text-sm text-text-muted ml-2 font-medium">
-                    by {book.author}
-                  </span>
+                  <span className="text-sm text-text-muted ml-2 font-medium">by {book.author}</span>
                 </div>
                 <span className="text-xs text-text-muted">
                   {new Date(review.creationTime).toLocaleDateString()}
                 </span>
               </div>
-
               <div className="flex items-center gap-0.5 mb-3">
                 {[1, 2, 3, 4, 5].map((num) => (
-                  <Star
-                    key={num}
-                    size={14}
+                  <Star key={num} size={14}
                     fill={num <= review.rating ? "currentColor" : "none"}
-                    style={{
-                      color:
-                        num <= review.rating ? "var(--rating-color)" : "var(--text-muted)",
-                    }}
+                    style={{ color: num <= review.rating ? "var(--rating-color)" : "var(--text-muted)" }}
                   />
                 ))}
               </div>
-
-              <p className="text-[0.95rem] text-text-secondary italic">
-                "{review.comment}"
-              </p>
+              <p className="text-[0.95rem] text-text-secondary italic">"{review.comment}"</p>
             </div>
           );
         })}

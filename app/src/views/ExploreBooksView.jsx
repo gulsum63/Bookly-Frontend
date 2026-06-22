@@ -34,37 +34,19 @@ export default function ExploreBooksView() {
               value={localSortBy}
               onChange={(e) => setLocalSortBy(e.target.value)}
             >
-              <option
-                value="rating"
-                className="bg-bg-sidebar text-text-primary p-2"
-              >
+              <option value="rating" className="bg-bg-sidebar text-text-primary p-2">
                 {language === "de" ? "Beste Bewertung" : "Top Rated"} ⭐
               </option>
-              <option
-                value="reviews"
-                className="bg-bg-sidebar text-text-primary p-2"
-              >
-                {language === "de" ? "Die meisten Rezensionen" : "Most Reviews"}{" "}
-                💬
+              <option value="reviews" className="bg-bg-sidebar text-text-primary p-2">
+                {language === "de" ? "Die meisten Rezensionen" : "Most Reviews"}{" "}💬
               </option>
-              <option
-                value="title"
-                className="bg-bg-sidebar text-text-primary p-2"
-              >
+              <option value="title" className="bg-bg-sidebar text-text-primary p-2">
                 {language === "de" ? "Titel (A-Z)" : "Title (A-Z)"}
               </option>
-              <option
-                value="price-low"
-                className="bg-bg-sidebar text-text-primary p-2"
-              >
-                {language === "de"
-                  ? "Preis: Aufsteigend"
-                  : "Price: Low to High"}
+              <option value="price-low" className="bg-bg-sidebar text-text-primary p-2">
+                {language === "de" ? "Preis: Aufsteigend" : "Price: Low to High"}
               </option>
-              <option
-                value="price-high"
-                className="bg-bg-sidebar text-text-primary p-2"
-              >
+              <option value="price-high" className="bg-bg-sidebar text-text-primary p-2">
                 {language === "de" ? "Preis: Absteigend" : "Price: High to Low"}
               </option>
             </select>

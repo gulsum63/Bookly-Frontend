@@ -98,52 +98,28 @@ export default function BookDetailsView() {
 
           <div className="bg-bg-card border-2 border-border-color rounded-lg shadow-sm p-4 grid grid-cols-2 gap-4 w-full">
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase mb-1">
-                {t.metaIsbn}
-              </span>
-              <span className="block text-sm font-semibold text-text-primary">
-                {book.isbn}
-              </span>
+              <span className="block text-xs font-bold text-text-muted uppercase mb-1">{t.metaIsbn}</span>
+              <span className="block text-sm font-semibold text-text-primary">{book.isbn}</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase mb-1">
-                {t.metaPrice}
-              </span>
-              <span className="block text-sm font-semibold text-success-color">
-                {book.price.toFixed(2)} €
-              </span>
+              <span className="block text-xs font-bold text-text-muted uppercase mb-1">{t.metaPrice}</span>
+              <span className="block text-sm font-semibold text-success-color">{book.price.toFixed(2)} €</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase mb-1">
-                {t.metaPublisher}
-              </span>
-              <span className="block text-sm font-semibold text-text-primary">
-                {book.publisher || "N/A"}
-              </span>
+              <span className="block text-xs font-bold text-text-muted uppercase mb-1">{t.metaPublisher}</span>
+              <span className="block text-sm font-semibold text-text-primary">{book.publisher || "N/A"}</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase mb-1">
-                {t.metaPublishDate}
-              </span>
-              <span className="block text-sm font-semibold text-text-primary">
-                {book.publishingDate || "N/A"}
-              </span>
+              <span className="block text-xs font-bold text-text-muted uppercase mb-1">{t.metaPublishDate}</span>
+              <span className="block text-sm font-semibold text-text-primary">{book.publishingDate || "N/A"}</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase mb-1">
-                {t.metaLanguage}
-              </span>
-              <span className="block text-sm font-semibold text-text-primary">
-                {book.language || "English"}
-              </span>
+              <span className="block text-xs font-bold text-text-muted uppercase mb-1">{t.metaLanguage}</span>
+              <span className="block text-sm font-semibold text-text-primary">{book.language || "English"}</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase mb-1">
-                {t.metaLength}
-              </span>
-              <span className="block text-sm font-semibold text-text-primary">
-                {book.pagecount} {t.pagesWord}
-              </span>
+              <span className="block text-xs font-bold text-text-muted uppercase mb-1">{t.metaLength}</span>
+              <span className="block text-sm font-semibold text-text-primary">{book.pagecount} {t.pagesWord}</span>
             </div>
           </div>
         </div>
@@ -152,26 +128,20 @@ export default function BookDetailsView() {
           <div className="border-b-2 border-border-color pb-4 flex flex-col gap-1">
             <h1
               className="font-heading text-[2.5rem] font-extrabold text-text-primary leading-tight max-sm:text-3xl"
-              style={{
-                viewTransitionName: `book-title-${book.id}`,
-              }}
+              style={{ viewTransitionName: `book-title-${book.id}` }}
             >
               {book.title}
             </h1>
             <span
               className="text-lg text-text-secondary font-semibold"
-              style={{
-                viewTransitionName: `book-author-${book.id}`,
-              }}
+              style={{ viewTransitionName: `book-author-${book.id}` }}
             >
               {language === "de" ? `von ${book.author}` : `by ${book.author}`}
             </span>
           </div>
 
           <div className="border-b-2 border-border-color pb-4 flex flex-col gap-1">
-            <span className="block text-xs font-bold text-text-muted uppercase mb-1">
-              {t.synopsis}
-            </span>
+            <span className="block text-xs font-bold text-text-muted uppercase mb-1">{t.synopsis}</span>
             <p className="text-[1.05rem] leading-relaxed text-text-secondary">
               {book.description || t.noDescription}
             </p>
@@ -183,18 +153,8 @@ export default function BookDetailsView() {
                 {t.userReviews} ({reviews.length})
               </span>
               <div className="flex items-center gap-1.5 text-[1.1rem] text-text-primary font-bold">
-                <Star
-                  className="w-5 h-5"
-                  fill="currentColor"
-                  style={{
-                    color: "var(--rating-color)",
-                  }}
-                />
-                <span>
-                  {book.averageRating > 0
-                    ? book.averageRating.toFixed(1)
-                    : "Unrated"}
-                </span>
+                <Star className="w-5 h-5" fill="currentColor" style={{ color: "var(--rating-color)" }} />
+                <span>{book.averageRating > 0 ? book.averageRating.toFixed(1) : "Unrated"}</span>
               </div>
             </div>
 
@@ -202,14 +162,10 @@ export default function BookDetailsView() {
               onSubmit={handleReviewSubmitMock}
               className="bg-bg-card border-2 border-border-color rounded shadow-md p-6 flex flex-col gap-4"
             >
-              <span className="font-heading text-base font-bold text-text-primary">
-                {t.writeReview}
-              </span>
+              <span className="font-heading text-base font-bold text-text-primary">{t.writeReview}</span>
 
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[0.85rem] text-text-secondary font-semibold mr-2">
-                  {t.yourRating}
-                </span>
+                <span className="text-[0.85rem] text-text-secondary font-semibold mr-2">{t.yourRating}</span>
                 {[1, 2, 3, 4, 5].map((starNum) => (
                   <button
                     key={starNum}
@@ -220,12 +176,7 @@ export default function BookDetailsView() {
                     <Star
                       className="w-5 h-5"
                       fill={ratingInput >= starNum ? "currentColor" : "none"}
-                      style={{
-                        color:
-                          ratingInput >= starNum
-                            ? "var(--rating-color)"
-                            : "currentColor",
-                      }}
+                      style={{ color: ratingInput >= starNum ? "var(--rating-color)" : "currentColor" }}
                     />
                   </button>
                 ))}
@@ -258,23 +209,12 @@ export default function BookDetailsView() {
                         {review.username.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <span className="font-semibold text-sm block text-text-primary">
-                          {review.username}
-                        </span>
+                        <span className="font-semibold text-sm block text-text-primary">{review.username}</span>
                         <div className="flex items-center gap-0.5 mt-0.5">
                           {[1, 2, 3, 4, 5].map((num) => (
-                            <Star
-                              key={num}
-                              size={12}
-                              fill={
-                                num <= review.rating ? "currentColor" : "none"
-                              }
-                              style={{
-                                color:
-                                  num <= review.rating
-                                    ? "var(--rating-color)"
-                                    : "var(--text-muted)",
-                              }}
+                            <Star key={num} size={12}
+                              fill={num <= review.rating ? "currentColor" : "none"}
+                              style={{ color: num <= review.rating ? "var(--rating-color)" : "var(--text-muted)" }}
                             />
                           ))}
                         </div>
@@ -284,10 +224,7 @@ export default function BookDetailsView() {
                       {new Date(review.creationTime).toLocaleDateString()}
                     </span>
                   </div>
-
-                  <p className="text-[0.95rem] text-text-secondary italic">
-                    "{review.comment}"
-                  </p>
+                  <p className="text-[0.95rem] text-text-secondary italic">"{review.comment}"</p>
                 </div>
               ))}
             </div>
