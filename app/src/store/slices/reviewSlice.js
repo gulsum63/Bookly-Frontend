@@ -5,8 +5,7 @@ const initialReviews = [
     id: 1,
     bookId: 1,
     rating: 5,
-    comment:
-      "A rich and immersive science fiction world with strong political themes.",
+    comment: "A rich and immersive science fiction world with strong political themes.",
     creationTime: "2026-05-10T14:32:00Z",
     username: "sarah_read",
   },
@@ -14,8 +13,7 @@ const initialReviews = [
     id: 2,
     bookId: 1,
     rating: 4,
-    comment:
-      "The world-building is impressive, although some parts are quite dense.",
+    comment: "The world-building is impressive, although some parts are quite dense.",
     creationTime: "2026-05-15T09:12:00Z",
     username: "john_doe",
   },
@@ -23,8 +21,7 @@ const initialReviews = [
     id: 3,
     bookId: 1,
     rating: 5,
-    comment:
-      "I liked the atmosphere and the complex relationship between power and survival.",
+    comment: "I liked the atmosphere and the complex relationship between power and survival.",
     creationTime: "2026-06-01T18:22:00Z",
     username: "admin_mike",
   },
@@ -32,8 +29,7 @@ const initialReviews = [
     id: 4,
     bookId: 2,
     rating: 5,
-    comment:
-      "A charming fantasy adventure with a cozy journey and memorable characters.",
+    comment: "A charming fantasy adventure with a cozy journey and memorable characters.",
     creationTime: "2026-06-05T10:15:00Z",
     username: "sarah_read",
   },
@@ -41,8 +37,7 @@ const initialReviews = [
     id: 5,
     bookId: 3,
     rating: 4,
-    comment:
-      "A powerful memoir about education, family, and finding your own path.",
+    comment: "A powerful memoir about education, family, and finding your own path.",
     creationTime: "2026-06-12T19:45:00Z",
     username: "john_doe",
   },
@@ -73,7 +68,6 @@ const reviewSlice = createSlice({
         creationTime: new Date().toISOString(),
         ...action.payload,
       };
-
       state.allReviews.push(newReview);
       state.currentBookReviews.push(newReview);
       state.submitStatus = "succeeded";
@@ -90,9 +84,7 @@ const reviewSlice = createSlice({
 
 export const { loadReviewsForBook, addReview, loadMyReviews } =
   reviewSlice.actions;
-
 export const selectCurrentBookReviews = (state) => state.reviews.currentBookReviews;
 export const selectMyReviews = (state) => state.reviews.myReviews;
 export const selectReviewSubmitStatus = (state) => state.reviews.submitStatus;
-
 export default reviewSlice.reducer;

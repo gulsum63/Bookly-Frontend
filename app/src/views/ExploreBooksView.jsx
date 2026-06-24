@@ -1,11 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { translations } from "../data/translations";
 import BookCard from "../components/BookCard";
+import Modal from "../components/Modal";
 import { Plus } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
-import { selectFilteredBooks, selectFilters, setSortBy, setAllFilters } from "../store/slices/bookSlice";
+import { selectFilteredBooks, selectFilters, setSortBy, setAllFilters, addBook } from "../store/slices/bookSlice";
 import { selectIsAdmin } from "../store/slices/authSlice";
 
 export default function ExploreBooksView() {
@@ -18,6 +19,9 @@ export default function ExploreBooksView() {
   const filters = useSelector(selectFilters);
   const [searchParams, setSearchParams] = useSearchParams();
   const isInitialized = useRef(false);
+
+  const [isAddBookOpen, setIsAddBookOpen] = useState(false);
+  const [form, setForm] = useState({ title: "", author: "", genre: "", price: "", language: "" });
 
   // Load URL filters into Redux on mount
   useEffect(() => {
@@ -53,11 +57,28 @@ export default function ExploreBooksView() {
     if (filters.minRating > 0) params.set("minRating", filters.minRating);
     if (filters.maxRating < 5) params.set("maxRating", filters.maxRating);
     if (filters.sortBy !== "rating") params.set("sortBy", filters.sortBy);
-    
+
     setSearchParams(params, { replace: true });
   }, [filters, setSearchParams]);
 
-  const handleAddBookMock = () => {};
+  const handleFormChange = (e) => {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleAddBookSubmit = () => {
+    if (!form.title || !form.author) return;
+    dispatch(addBook({
+      id: Date.now(),
+      title: form.title,
+      author: form.author,
+      genre: form.genre,
+      price: parseFloat(form.price) || 0,
+      language: form.language,
+      description: "",
+    }));
+    setForm({ title: "", author: "", genre: "", price: "", language: "" });
+    setIsAddBookOpen(false);
+  };
 
   return (
     <>
@@ -66,13 +87,9 @@ export default function ExploreBooksView() {
           {books.length}{" "}
           {language === "de" ? "Bücher im Katalog" : "books in catalog"}
         </span>
-
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-2">
-            <label
-              htmlFor="sort-select"
-              className="text-[0.85rem] text-text-muted font-semibold"
-            >
+            <label htmlFor="sort-select" className="text-[0.85rem] text-text-muted font-semibold">
               {language === "de" ? "Sortieren nach:" : "Sort by:"}
             </label>
             <select
@@ -81,28 +98,18 @@ export default function ExploreBooksView() {
               value={filters.sortBy}
               onChange={(e) => dispatch(setSortBy(e.target.value))}
             >
-              <option value="rating" className="bg-bg-sidebar text-text-primary p-2">
-                {language === "de" ? "Beste Bewertung" : "Top Rated"} ⭐
-              </option>
-              <option value="reviews" className="bg-bg-sidebar text-text-primary p-2">
-                {language === "de" ? "Die meisten Rezensionen" : "Most Reviews"}{" "}💬
-              </option>
-              <option value="title" className="bg-bg-sidebar text-text-primary p-2">
-                {language === "de" ? "Titel (A-Z)" : "Title (A-Z)"}
-              </option>
-              <option value="price-low" className="bg-bg-sidebar text-text-primary p-2">
-                {language === "de" ? "Preis: Aufsteigend" : "Price: Low to High"}
-              </option>
-              <option value="price-high" className="bg-bg-sidebar text-text-primary p-2">
-                {language === "de" ? "Preis: Absteigend" : "Price: High to Low"}
-              </option>
+              <option value="rating">{language === "de" ? "Beste Bewertung" : "Top Rated"} ⭐</option>
+              <option value="reviews">{language === "de" ? "Die meisten Rezensionen" : "Most Reviews"} 💬</option>
+              <option value="title">{language === "de" ? "Titel (A-Z)" : "Title (A-Z)"}</option>
+              <option value="price-low">{language === "de" ? "Preis: Aufsteigend" : "Price: Low to High"}</option>
+              <option value="price-high">{language === "de" ? "Preis: Absteigend" : "Price: High to Low"}</option>
             </select>
           </div>
 
           {isAdmin && (
             <button
               className="flex items-center gap-2 bg-accent-primary text-white light:text-text-primary px-4 py-2 rounded-sm font-bold border-2 border-border-color shadow-[2px_2px_0px_0px_var(--shadow-color)] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
-              onClick={handleAddBookMock}
+              onClick={() => setIsAddBookOpen(true)}
             >
               <Plus size={18} />
               <span>{t.addNewBook}</span>
@@ -117,6 +124,41 @@ export default function ExploreBooksView() {
           <BookCard key={book.id} book={book} />
         ))}
       </div>
+
+      {/* Add Book Modal */}
+      {isAddBookOpen && (
+        <Modal onClose={() => setIsAddBookOpen(false)}>
+          <h2 className="text-xl font-black font-heading mb-4 text-text-primary">
+            {language === "de" ? "Neues Buch hinzufügen" : "Add New Book"}
+          </h2>
+          <div className="flex flex-col gap-3">
+            {[
+              { name: "title", label: language === "de" ? "Titel" : "Title" },
+              { name: "author", label: language === "de" ? "Autor" : "Author" },
+              { name: "genre", label: "Genre" },
+              { name: "price", label: language === "de" ? "Preis" : "Price", type: "number" },
+              { name: "language", label: language === "de" ? "Sprache" : "Language" },
+            ].map(({ name, label, type }) => (
+              <input
+                key={name}
+                name={name}
+                type={type ?? "text"}
+                value={form[name]}
+                onChange={handleFormChange}
+                placeholder={label}
+                className="bg-bg-input border-2 border-border-color rounded-sm px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-primary transition-all"
+              />
+            ))}
+            <button
+              onClick={handleAddBookSubmit}
+              disabled={!form.title || !form.author}
+              className="bg-accent-primary text-white border-2 border-border-color rounded-sm px-4 py-2 font-bold mt-2 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {language === "de" ? "Hinzufügen" : "Add Book"}
+            </button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }
