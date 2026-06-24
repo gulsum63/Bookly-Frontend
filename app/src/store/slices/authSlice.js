@@ -1,5 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const DEMO_USERS = [
+  { username: "sarah_read", password: "1234", role: "user" },
+  { username: "admin_mike", password: "admin", role: "admin" },
+];
+
 const authSlice = createSlice({
   name: "auth",
   initialState: {
@@ -8,9 +13,25 @@ const authSlice = createSlice({
     error: null,
   },
   reducers: {
-    login: () => {},
-    logout: () => {},
-    clearAuthError: () => {},
+    login(state, action) {
+      const { username, password } = action.payload;
+      const user = DEMO_USERS.find(
+        (u) => u.username === username && u.password === password
+      );
+      if (user) {
+        state.currentUser = { username: user.username, role: user.role };
+        state.error = null;
+      } else {
+        state.error = "Invalid username or password.";
+      }
+    },
+    logout(state) {
+      state.currentUser = null;
+      state.error = null;
+    },
+    clearAuthError(state) {
+      state.error = null;
+    },
   },
 });
 
