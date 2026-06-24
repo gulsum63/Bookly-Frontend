@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { AppProvider, useApp } from "./context/AppContext";
 import { translations } from "./data/translations";
-import { login, clearAuthError, selectAuthError, selectIsLoggedIn } from "./store/slices/authSlice";
+import { login, clearAuthError, selectAuthError } from "./store/slices/authSlice";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Modal from "./components/Modal";
@@ -18,18 +18,10 @@ function AppContent() {
   const [usernameInput, setUsernameInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
   const dispatch = useDispatch();
+  const store = useStore();
   const { language } = useApp();
   const t = translations[language];
   const authError = useSelector(selectAuthError);
-  const isLoggedIn = useSelector(selectIsLoggedIn);
-
-  useEffect(() => {
-    if (isLoggedIn) {
-      setIsLoginOpen(false);
-      setUsernameInput("");
-      setPasswordInput("");
-    }
-  }, [isLoggedIn]);
 
   const closeLoginModal = () => {
     setIsLoginOpen(false);
@@ -39,6 +31,12 @@ function AppContent() {
   const handleLoginSubmit = (e) => {
     e.preventDefault();
     dispatch(login({ username: usernameInput, password: passwordInput }));
+    // login ist ein synchroner Reducer → der Store ist sofort aktualisiert
+    if (store.getState().auth.currentUser) {
+      setIsLoginOpen(false);
+      setUsernameInput("");
+      setPasswordInput("");
+    }
   };
 
   return (
