@@ -63,7 +63,7 @@ export default function Modal({
         `}
       >
         {/* Header */}
-        {(title || true) && (
+        {title && (
           <div className="flex items-center justify-between px-6 py-4 border-b-[3px] border-border-color">
             <span className="font-heading font-extrabold text-lg text-text-primary">
               {title}

@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useApp } from "../context/AppContext";
+import { setSearchQuery, selectFilters } from "../store/slices/bookSlice";
 import { translations } from "../data/translations";
 import { logout, selectCurrentUser, selectIsLoggedIn } from "../store/slices/authSlice";
 import {
@@ -21,6 +22,7 @@ export default function Header({ setIsMobileOpen, onLoginClick }) {
   const dispatch = useDispatch();
   const currentUser = useSelector(selectCurrentUser);
   const isLoggedIn = useSelector(selectIsLoggedIn);
+  const filters = useSelector(selectFilters);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
@@ -65,7 +67,8 @@ export default function Header({ setIsMobileOpen, onLoginClick }) {
             type="text"
             className="w-full h-10 pl-10 pr-10 bg-bg-input border-2 border-border-color shadow-sm rounded-sm text-text-primary outline-none transition-all duration-100 focus:border-accent-primary focus:shadow-[3px_3px_0px_0px_var(--accent-primary)]"
             placeholder={t.searchPlaceholder}
-            onChange={() => {}}
+            value={filters.searchQuery}
+            onChange={(e) => dispatch(setSearchQuery(e.target.value))}
           />
           {location.pathname === "/" && (
             <button
