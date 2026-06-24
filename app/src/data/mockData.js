@@ -16,17 +16,17 @@ export const ALL_GENRES = [
   "Art",
 ];
 
-export const COMMON_GENRES = [
-  "Science Fiction",
-  "Fantasy",
-  "Biography",
-  "Technology",
-];
-export const COMMON_AUTHORS = [
+export const ALL_AUTHORS = [
+  "Alex Michaelides",
+  "Daniel Kahneman",
+  "F. Scott Fitzgerald",
   "Frank Herbert",
   "J.R.R. Tolkien",
-  "Tara Westover",
   "James Clear",
+  "Johann Wolfgang von Goethe",
+  "Paulo Coelho",
+  "Robert C. Martin",
+  "Tara Westover",
 ];
 
 // Mock Books Data

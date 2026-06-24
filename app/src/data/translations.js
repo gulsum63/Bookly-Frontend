@@ -115,6 +115,7 @@ export const translations = {
     pagesWord: "Seiten",
     bookNotFound: "Buch nicht gefunden",
     bookNotFoundDesc: "Das gesuchte Buch existiert nicht im Katalog.",
+    noResults: "Keine Ergebnisse gefunden.",
   },
   en: {
     exploreBooks: "Explore Books",
@@ -232,5 +233,6 @@ export const translations = {
     pagesWord: "Pages",
     bookNotFound: "Book not found",
     bookNotFoundDesc: "The requested catalog item does not exist.",
+    noResults: "No results found.",
   },
 };

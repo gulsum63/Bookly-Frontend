@@ -3,6 +3,8 @@ import { useParams, Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { translations } from "../data/translations";
 import { ArrowLeft, Star, AlertCircle, Edit3, Trash2 } from "lucide-react";
+import { useSelector } from "react-redux";
+import { selectIsAdmin } from "../store/slices/authSlice";
 
 export default function BookDetailsView() {
   const { id } = useParams();
@@ -13,6 +15,8 @@ export default function BookDetailsView() {
 
   const [ratingInput, setRatingInput] = useState(5);
   const [commentInput, setCommentInput] = useState("");
+
+  const isAdmin = useSelector(selectIsAdmin);
 
   const reviews = [
     {
@@ -77,12 +81,31 @@ export default function BookDetailsView() {
           <ArrowLeft size={16} />
           <span>{t.backToCatalog}</span>
         </Link>
+
+        {isAdmin && (
+          <div className="flex items-center gap-3">
+            <button
+              className="border-2 border-border-color shadow-[2px_2px_0px_0px_var(--shadow-color)] rounded-sm bg-bg-input hover:bg-bg-sidebar px-4 py-1.5 inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 text-text-primary font-bold text-sm"
+              onClick={() => {}}
+            >
+              <Edit3 size={16} />
+              <span>{t.modifyBook}</span>
+            </button>
+            <button
+              className="border-2 border-error-color shadow-[2px_2px_0px_0px_var(--error-color)] rounded-sm bg-error-color text-white px-4 py-1.5 inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 font-bold text-sm"
+              onClick={() => {}}
+            >
+              <Trash2 size={16} />
+              <span className="hidden sm:inline">Delete</span>
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-[320px_1fr] max-lg:grid-cols-1 gap-10 mt-4">
         <div className="flex flex-col items-center gap-6">
           <div
-            className="w-full max-w-[320px] aspect-[3/4] bg-bg-input border-2 border-border-color shadow-lg shadow-shadow-color rounded-lg overflow-hidden relative flex items-center justify-center"
+            className="w-full max-w-[320px] aspect-3/4 bg-bg-input border-2 border-border-color shadow-lg shadow-shadow-color rounded-lg overflow-hidden relative flex items-center justify-center"
             style={{ viewTransitionName: `book-cover-${book.id}` }}
           >
             <span className="absolute top-4 left-4 bg-accent-secondary border-2 border-border-color text-white light:text-text-primary font-bold shadow-[2px_2px_0px_0px_var(--shadow-color)] rounded px-3 py-1 text-xs uppercase">
