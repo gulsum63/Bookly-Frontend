@@ -1,4 +1,5 @@
-import { useLocation } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useApp } from "../context/AppContext";
 import { setSearchQuery, selectFilters } from "../store/slices/bookSlice";
@@ -13,6 +14,8 @@ import {
   User,
   LogOut,
   SlidersHorizontal,
+  Star,
+  ChevronDown,
 } from "lucide-react";
 
 export default function Header({ setIsMobileOpen, onLoginClick }) {
@@ -23,6 +26,7 @@ export default function Header({ setIsMobileOpen, onLoginClick }) {
   const currentUser = useSelector(selectCurrentUser);
   const isLoggedIn = useSelector(selectIsLoggedIn);
   const filters = useSelector(selectFilters);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
@@ -49,7 +53,7 @@ export default function Header({ setIsMobileOpen, onLoginClick }) {
   const isDetailsPage = location.pathname.startsWith("/book/");
 
   return (
-    <header className="h-[70px] bg-bg-sidebar border-b-[3px] border-border-color flex items-center justify-between px-12 max-md:px-4 sticky top-0 z-[100]">
+    <header className="h-[70px] bg-bg-sidebar border-b-[3px] border-border-color flex items-center justify-between px-12 max-md:px-4 sticky top-0 z-100">
       <div className="font-heading text-[1.25rem] font-extrabold flex items-center gap-3">
         <button
           className="hidden max-md:flex w-8 h-8 rounded bg-bg-sidebar border border-border-color text-text-secondary items-center justify-center cursor-pointer transition-all duration-100 hover:text-accent-primary hover:border-accent-primary"
@@ -103,18 +107,71 @@ export default function Header({ setIsMobileOpen, onLoginClick }) {
         </button>
 
         {isLoggedIn ? (
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-accent-primary text-white border-2 border-border-color shadow-sm flex items-center justify-center font-heading font-extrabold text-sm uppercase">
-              {currentUser.username.charAt(0)}
-            </div>
-            <span className="font-bold text-sm max-sm:hidden">{currentUser.username}</span>
+          <div className="relative">
             <button
-              className="bg-none border-none text-text-secondary hover:text-accent-primary cursor-pointer flex items-center justify-center transition-colors duration-100"
-              onClick={() => dispatch(logout())}
-              title={language === "de" ? "Abmelden" : "Logout"}
+              className="flex items-center gap-2.5 bg-none border-none cursor-pointer"
+              onClick={() => setIsAccountOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={isAccountOpen}
             >
-              <LogOut size={18} />
+              <div className="w-8 h-8 rounded-full bg-accent-primary text-white border-2 border-border-color shadow-sm flex items-center justify-center font-heading font-extrabold text-sm uppercase">
+                {currentUser.username.charAt(0)}
+              </div>
+              <span className="font-bold text-sm text-text-primary max-sm:hidden">
+                {currentUser.username}
+              </span>
+              <ChevronDown
+                size={16}
+                className={`text-text-secondary transition-transform duration-150 max-sm:hidden ${
+                  isAccountOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
+
+            {isAccountOpen && (
+              <>
+                {/* Transparenter Overlay-Hintergrund: schließt das Dropdown bei Klick außerhalb */}
+                <div
+                  className="fixed inset-0 z-150"
+                  onClick={() => setIsAccountOpen(false)}
+                />
+                <div
+                  role="menu"
+                  className="absolute right-0 top-[calc(100%+12px)] z-200 w-56 bg-bg-card border-[3px] border-border-color shadow-[6px_6px_0px_0px_var(--shadow-color)] rounded flex flex-col overflow-hidden animate-modal-in"
+                >
+                  <div className="px-4 py-3 border-b-[3px] border-border-color">
+                    <div className="font-heading font-extrabold text-sm text-text-primary truncate">
+                      {currentUser.username}
+                    </div>
+                    <div className="text-xs text-text-muted capitalize">
+                      {currentUser.role}
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/reviews"
+                    role="menuitem"
+                    onClick={() => setIsAccountOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-text-secondary hover:bg-bg-nav-hover hover:text-text-primary transition-colors duration-100"
+                  >
+                    <Star size={16} />
+                    <span>{t.myReviews}</span>
+                  </Link>
+
+                  <button
+                    role="menuitem"
+                    className="flex items-center gap-3 px-4 py-3 text-left text-sm font-bold text-text-secondary hover:bg-bg-nav-hover hover:text-accent-primary transition-colors duration-100 border-t border-border-color cursor-pointer"
+                    onClick={() => {
+                      setIsAccountOpen(false);
+                      dispatch(logout());
+                    }}
+                  >
+                    <LogOut size={16} />
+                    <span>{t.signOut}</span>
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         ) : (
           <button
