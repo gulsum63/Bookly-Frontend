@@ -1,8 +1,9 @@
 import { useLocation } from "react-router-dom";
-import { useApp } from "../context/AppContext";
 import { useDispatch, useSelector } from "react-redux";
+import { useApp } from "../context/AppContext";
 import { setSearchQuery, selectFilters } from "../store/slices/bookSlice";
 import { translations } from "../data/translations";
+import { logout, selectCurrentUser, selectIsLoggedIn } from "../store/slices/authSlice";
 import {
   Search,
   Sun,
@@ -10,14 +11,17 @@ import {
   Languages,
   Menu,
   User,
+  LogOut,
   SlidersHorizontal,
 } from "lucide-react";
 
-export default function Header({ setIsMobileOpen }) {
+export default function Header({ setIsMobileOpen, onLoginClick }) {
   const { theme, setTheme, language, setLanguage } = useApp();
   const location = useLocation();
   const t = translations[language];
   const dispatch = useDispatch();
+  const currentUser = useSelector(selectCurrentUser);
+  const isLoggedIn = useSelector(selectIsLoggedIn);
   const filters = useSelector(selectFilters);
 
   const toggleTheme = () => {
@@ -98,10 +102,29 @@ export default function Header({ setIsMobileOpen }) {
           <span className="text-[0.85rem] font-bold">{language.toUpperCase()}</span>
         </button>
 
-        <button className="bg-accent-primary text-white light:text-text-primary border-2 border-border-color shadow-sm rounded-sm px-4 py-1.5 font-bold inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-md hover:shadow-shadow-color active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_var(--shadow-color)]">
-          <User size={16} />
-          <span className="max-sm:hidden">{t.signIn}</span>
-        </button>
+        {isLoggedIn ? (
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-accent-primary text-white border-2 border-border-color shadow-sm flex items-center justify-center font-heading font-extrabold text-sm uppercase">
+              {currentUser.username.charAt(0)}
+            </div>
+            <span className="font-bold text-sm max-sm:hidden">{currentUser.username}</span>
+            <button
+              className="bg-none border-none text-text-secondary hover:text-accent-primary cursor-pointer flex items-center justify-center transition-colors duration-100"
+              onClick={() => dispatch(logout())}
+              title={language === "de" ? "Abmelden" : "Logout"}
+            >
+              <LogOut size={18} />
+            </button>
+          </div>
+        ) : (
+          <button
+            className="bg-accent-primary text-white light:text-text-primary border-2 border-border-color shadow-sm rounded-sm px-4 py-1.5 font-bold inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-md hover:shadow-shadow-color active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_var(--shadow-color)]"
+            onClick={onLoginClick}
+          >
+            <User size={16} />
+            <span className="max-sm:hidden">{t.signIn}</span>
+          </button>
+        )}
       </div>
     </header>
   );

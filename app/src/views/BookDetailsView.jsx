@@ -1,48 +1,40 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { useApp } from "../context/AppContext";
 import { translations } from "../data/translations";
+import {
+  addReview,
+  loadReviewsForBook,
+  selectCurrentBookReviews,
+} from "../store/slices/reviewSlice";
+import {
+  selectCurrentUser,
+  selectIsLoggedIn,
+} from "../store/slices/authSlice";
 import { ArrowLeft, Star, AlertCircle, Edit3, Trash2 } from "lucide-react";
-import { useSelector } from "react-redux";
 import { selectIsAdmin } from "../store/slices/authSlice";
 
 export default function BookDetailsView() {
   const { id } = useParams();
+  const dispatch = useDispatch();
   const { books, language } = useApp();
   const t = translations[language];
+
+  const reviews = useSelector(selectCurrentBookReviews);
+  const isLoggedIn = useSelector(selectIsLoggedIn);
+  const currentUser = useSelector(selectCurrentUser);
 
   const book = books.find((b) => b.id === Number(id));
 
   const [ratingInput, setRatingInput] = useState(5);
   const [commentInput, setCommentInput] = useState("");
 
-  const isAdmin = useSelector(selectIsAdmin);
+  useEffect(() => {
+    dispatch(loadReviewsForBook(Number(id)));
+  }, [dispatch, id]);
 
-  const reviews = [
-    {
-      id: 1,
-      rating: 5,
-      comment: "An absolute masterpiece. Highly recommended!",
-      creationTime: "2026-05-10T14:32:00Z",
-      username: "sarah_read",
-    },
-    {
-      id: 2,
-      rating: 4,
-      comment:
-        "Unglaubliche Story und Schreibweise, aber zieht sich stellenweise etwas.",
-      creationTime: "2026-05-15T09:12:00Z",
-      username: "john_doe",
-    },
-    {
-      id: 3,
-      rating: 5,
-      comment:
-        "Ich habe dieses Buch geliebt. Die Charakterentwicklung ist großartig.",
-      creationTime: "2026-06-01T18:22:00Z",
-      username: "admin_mike",
-    },
-  ];
+  const isAdmin = useSelector(selectIsAdmin);
 
   if (!book) {
     return (
@@ -65,10 +57,21 @@ export default function BookDetailsView() {
     );
   }
 
-  const handleReviewSubmitMock = (e) => {
+  const handleReviewSubmit = (e) => {
     e.preventDefault();
-    if (!commentInput.trim()) return;
+    if (!commentInput.trim() || !isLoggedIn || !currentUser) return;
+
+    dispatch(
+      addReview({
+        bookId: book.id,
+        username: currentUser.username,
+        rating: ratingInput,
+        comment: commentInput,
+      }),
+    );
+
     setCommentInput("");
+    setRatingInput(5);
   };
 
   return (
@@ -182,10 +185,16 @@ export default function BookDetailsView() {
             </div>
 
             <form
-              onSubmit={handleReviewSubmitMock}
+              onSubmit={handleReviewSubmit}
               className="bg-bg-card border-2 border-border-color rounded shadow-md p-6 flex flex-col gap-4"
             >
               <span className="font-heading text-base font-bold text-text-primary">{t.writeReview}</span>
+
+              {!isLoggedIn && (
+                <p className="text-sm text-text-secondary">
+                  {t.needLoginToReviewDesc}
+                </p>
+              )}
 
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[0.85rem] text-text-secondary font-semibold mr-2">{t.yourRating}</span>
@@ -193,6 +202,7 @@ export default function BookDetailsView() {
                   <button
                     key={starNum}
                     type="button"
+                    disabled={!isLoggedIn}
                     className="text-text-muted hover:text-rating-color cursor-pointer bg-none border-none p-1 transition-transform hover:scale-110"
                     onClick={() => setRatingInput(starNum)}
                   >
@@ -210,10 +220,12 @@ export default function BookDetailsView() {
                 placeholder={t.reviewPlaceholder}
                 value={commentInput}
                 onChange={(e) => setCommentInput(e.target.value)}
+                disabled={!isLoggedIn}
               />
 
               <button
                 type="submit"
+                disabled={!isLoggedIn}
                 className="bg-accent-primary text-white light:text-text-primary border-2 border-border-color shadow-sm rounded-sm px-4 py-1.5 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-md hover:shadow-shadow-color active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_var(--shadow-color)] self-end"
               >
                 {t.submitReview}
@@ -221,6 +233,10 @@ export default function BookDetailsView() {
             </form>
 
             <div className="flex flex-col gap-4">
+              {reviews.length === 0 && (
+                <p className="text-sm text-text-secondary">{t.noReviewsYet}</p>
+              )}
+
               {reviews.map((review) => (
                 <div
                   key={review.id}
