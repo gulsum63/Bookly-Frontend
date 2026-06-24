@@ -36,7 +36,6 @@ export default function ExploreBooksView() {
     if (searchParams.has("minRating")) urlFilters.minRating = Number(searchParams.get("minRating"));
     if (searchParams.has("maxRating")) urlFilters.maxRating = Number(searchParams.get("maxRating"));
     if (searchParams.has("sortBy")) urlFilters.sortBy = searchParams.get("sortBy");
-
     if (Object.keys(urlFilters).length > 0) {
       dispatch(setAllFilters(urlFilters));
     }
@@ -57,7 +56,6 @@ export default function ExploreBooksView() {
     if (filters.minRating > 0) params.set("minRating", filters.minRating);
     if (filters.maxRating < 5) params.set("maxRating", filters.maxRating);
     if (filters.sortBy !== "rating") params.set("sortBy", filters.sortBy);
-
     setSearchParams(params, { replace: true });
   }, [filters, setSearchParams]);
 
@@ -75,6 +73,7 @@ export default function ExploreBooksView() {
       price: parseFloat(form.price) || 0,
       language: form.language,
       description: "",
+      ratingCount: 0,
     }));
     setForm({ title: "", author: "", genre: "", price: "", language: "" });
     setIsAddBookOpen(false);
@@ -98,11 +97,16 @@ export default function ExploreBooksView() {
               value={filters.sortBy}
               onChange={(e) => dispatch(setSortBy(e.target.value))}
             >
-              <option value="rating">{language === "de" ? "Beste Bewertung" : "Top Rated"} ⭐</option>
-              <option value="reviews">{language === "de" ? "Die meisten Rezensionen" : "Most Reviews"} 💬</option>
-              <option value="title">{language === "de" ? "Titel (A-Z)" : "Title (A-Z)"}</option>
-              <option value="price-low">{language === "de" ? "Preis: Aufsteigend" : "Price: Low to High"}</option>
-              <option value="price-high">{language === "de" ? "Preis: Absteigend" : "Price: High to Low"}</option>
+              <option value="rating" className="bg-bg-sidebar text-text-primary p-2">
+                {language === "de" ? "Beste Bewertung" : "Top Rated"} ⭐</option>
+              <option value="reviews" className="bg-bg-sidebar text-text-primary p-2">
+                {language === "de" ? "Die meisten Rezensionen" : "Most Reviews"} 💬</option>
+              <option value="title" className="bg-bg-sidebar text-text-primary p-2">
+                {language === "de" ? "Titel (A-Z)" : "Title (A-Z)"}</option>
+              <option value="price-low" className="bg-bg-sidebar text-text-primary p-2">
+                {language === "de" ? "Preis: Aufsteigend" : "Price: Low to High"}</option>
+              <option value="price-high" className="bg-bg-sidebar text-text-primary p-2">
+                {language === "de" ? "Preis: Absteigend" : "Price: High to Low"}</option>
             </select>
           </div>
 
@@ -127,16 +131,17 @@ export default function ExploreBooksView() {
 
       {/* Add Book Modal */}
       {isAddBookOpen && (
-        <Modal onClose={() => setIsAddBookOpen(false)}>
-          <h2 className="text-xl font-black font-heading mb-4 text-text-primary">
-            {language === "de" ? "Neues Buch hinzufügen" : "Add New Book"}
-          </h2>
+        <Modal
+          isOpen={isAddBookOpen}
+          onClose={() => setIsAddBookOpen(false)}
+          title={language === "de" ? "Neues Buch hinzufügen" : "Add New Book"}
+        >
           <div className="flex flex-col gap-3">
             {[
-              { name: "title", label: language === "de" ? "Titel" : "Title" },
-              { name: "author", label: language === "de" ? "Autor" : "Author" },
-              { name: "genre", label: "Genre" },
-              { name: "price", label: language === "de" ? "Preis" : "Price", type: "number" },
+              { name: "title",    label: language === "de" ? "Titel"   : "Title"    },
+              { name: "author",   label: language === "de" ? "Autor"   : "Author"   },
+              { name: "genre",    label: "Genre"                                     },
+              { name: "price",    label: language === "de" ? "Preis"   : "Price",   type: "number" },
               { name: "language", label: language === "de" ? "Sprache" : "Language" },
             ].map(({ name, label, type }) => (
               <input

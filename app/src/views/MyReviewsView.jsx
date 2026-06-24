@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useApp } from "../context/AppContext";
 import { useDispatch, useSelector } from "react-redux";
 import { translations } from "../data/translations";
 import { Star, BookOpen, FileText } from "lucide-react";
 import { selectMyReviews, loadMyReviews } from "../store/slices/reviewSlice";
 import { selectCurrentUser, selectIsLoggedIn } from "../store/slices/authSlice";
 import { selectAllBooks } from "../store/slices/bookSlice";
-import { useApp } from "../context/AppContext";
 
 export default function MyReviewsView() {
   const dispatch = useDispatch();
@@ -102,7 +102,7 @@ export default function MyReviewsView() {
 
       {/* Review list */}
       <div className="flex flex-col gap-5">
-        {myReviews.length === 0 ? (
+        {reviewCount === 0 ? (
           <p className="text-text-muted text-sm">
             {language === "de" ? "Noch keine Rezensionen geschrieben." : "No reviews written yet."}
           </p>
@@ -113,7 +113,7 @@ export default function MyReviewsView() {
             return (
               <div
                 key={review.id}
-                className="bg-bg-card border-2 border-border-color shadow-md rounded p-6 transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-shadow-color"
+                className="bg-bg-card border-2 border-border-color shadow-md rounded p-6 transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-shadow-color relative"
               >
                 <div className="flex justify-between items-start gap-4 mb-3 flex-wrap">
                   <div>
