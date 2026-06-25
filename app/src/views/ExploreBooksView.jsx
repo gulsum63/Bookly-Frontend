@@ -66,7 +66,6 @@ export default function ExploreBooksView() {
   const handleAddBookSubmit = () => {
     if (!form.title || !form.author) return;
     dispatch(addBook({
-      id: Date.now(),
       title: form.title,
       author: form.author,
       genre: form.genre,
@@ -74,6 +73,7 @@ export default function ExploreBooksView() {
       language: form.language,
       description: "",
       ratingCount: 0,
+      averageRating: 0,
     }));
     setForm({ title: "", author: "", genre: "", price: "", language: "" });
     setIsAddBookOpen(false);
