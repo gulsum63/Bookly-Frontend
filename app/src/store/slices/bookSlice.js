@@ -104,7 +104,9 @@ export const selectFilteredBooks = (state) => {
 
   result = result.filter((b) => b.price >= f.priceRange[0] && b.price <= f.priceRange[1]);
 
-  result = result.filter((b) => b.averageRating >= f.minRating && b.averageRating <= f.maxRating);
+  result = result.filter((b) =>
+  b.ratingCount === 0 || (b.averageRating >= f.minRating && b.averageRating <= f.maxRating)
+);
 
   switch (f.sortBy) {
     case "rating":
