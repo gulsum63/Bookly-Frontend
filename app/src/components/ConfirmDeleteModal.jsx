@@ -24,7 +24,7 @@ export default function ConfirmDeleteModal({
         <button
           type="button"
           onClick={onConfirm}
-          className="border-2 border-error-color shadow-[2px_2px_0px_0px_var(--error-color)] rounded-sm bg-error-color px-4 py-1.5 text-sm font-bold text-white cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+          className="border-2 border-danger-color shadow-[2px_2px_0px_0px_var(--danger-color)] rounded-sm bg-danger-color px-4 py-1.5 text-sm font-bold text-white cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
         >
           {confirmLabel}
         </button>
