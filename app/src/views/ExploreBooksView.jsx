@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { translations } from "../data/translations";
 import BookCard from "../components/BookCard";
-import Modal from "../components/Modal";
+import BookFormModal from "../components/BookFormModal";
 import { Plus } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectFilteredBooks, selectFilters, setSortBy, setAllFilters, addBook } from "../store/slices/bookSlice";
@@ -21,7 +21,6 @@ export default function ExploreBooksView() {
   const isInitialized = useRef(false);
 
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
-  const [form, setForm] = useState({ title: "", author: "", genre: "", price: "", language: "" });
 
   // Load URL filters into Redux on mount
   useEffect(() => {
@@ -59,24 +58,13 @@ export default function ExploreBooksView() {
     setSearchParams(params, { replace: true });
   }, [filters, setSearchParams]);
 
-  const handleFormChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleAddBookSubmit = () => {
-    if (!form.title || !form.author) return;
+  const handleAddBookSubmit = (formData) => {
     dispatch(addBook({
-      title: form.title,
-      author: form.author,
-      genre: form.genre,
-      price: parseFloat(form.price) || 0,
-      language: form.language,
-      description: "",
+      ...formData,
+      genre: formData.genre || "",
       ratingCount: 0,
       averageRating: 0,
     }));
-    setForm({ title: "", author: "", genre: "", price: "", language: "" });
-    setIsAddBookOpen(false);
   };
 
   return (
@@ -129,41 +117,13 @@ export default function ExploreBooksView() {
         ))}
       </div>
 
-      {/* Add Book Modal */}
-      {isAddBookOpen && (
-        <Modal
-          isOpen={isAddBookOpen}
-          onClose={() => setIsAddBookOpen(false)}
-          title={language === "de" ? "Neues Buch hinzufügen" : "Add New Book"}
-        >
-          <div className="flex flex-col gap-3">
-            {[
-              { name: "title",    label: language === "de" ? "Titel"   : "Title"    },
-              { name: "author",   label: language === "de" ? "Autor"   : "Author"   },
-              { name: "genre",    label: "Genre"                                     },
-              { name: "price",    label: language === "de" ? "Preis"   : "Price",   type: "number" },
-              { name: "language", label: language === "de" ? "Sprache" : "Language" },
-            ].map(({ name, label, type }) => (
-              <input
-                key={name}
-                name={name}
-                type={type ?? "text"}
-                value={form[name]}
-                onChange={handleFormChange}
-                placeholder={label}
-                className="bg-bg-input border-2 border-border-color rounded-sm px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-primary transition-all"
-              />
-            ))}
-            <button
-              onClick={handleAddBookSubmit}
-              disabled={!form.title || !form.author}
-              className="bg-accent-primary text-white border-2 border-border-color rounded-sm px-4 py-2 font-bold mt-2 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {language === "de" ? "Hinzufügen" : "Add Book"}
-            </button>
-          </div>
-        </Modal>
-      )}
+      {/* Add Book Modal – jetzt via BookFormModal */}
+      <BookFormModal
+        isOpen={isAddBookOpen}
+        onClose={() => setIsAddBookOpen(false)}
+        onSubmit={handleAddBookSubmit}
+        initialData={null}
+      />
     </>
   );
 }

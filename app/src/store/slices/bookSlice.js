@@ -65,6 +65,13 @@ const bookSlice = createSlice({
       const bookId = action.payload;
       state.items = state.items.filter((book) => book.id !== bookId);
     },
+    // NEU: Buch aktualisieren
+    updateBook: (state, action) => {
+      const index = state.items.findIndex((book) => book.id === action.payload.id);
+      if (index !== -1) {
+        state.items[index] = { ...state.items[index], ...action.payload };
+      }
+    },
   },
 });
 
@@ -81,6 +88,7 @@ export const {
   setAllFilters,
   addBook,
   deleteBook,
+  updateBook,
 } = bookSlice.actions;
 
 export const selectAllBooks = (state) => state.books.items;
@@ -110,8 +118,8 @@ export const selectFilteredBooks = (state) => {
   result = result.filter((b) => b.price >= f.priceRange[0] && b.price <= f.priceRange[1]);
 
   result = result.filter((b) =>
-  b.ratingCount === 0 || (b.averageRating >= f.minRating && b.averageRating <= f.maxRating)
-);
+    b.ratingCount === 0 || (b.averageRating >= f.minRating && b.averageRating <= f.maxRating)
+  );
 
   switch (f.sortBy) {
     case "rating":
