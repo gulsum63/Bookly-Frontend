@@ -5,15 +5,17 @@ import { useApp } from "../context/AppContext";
 import { translations } from "../data/translations";
 import {
   addReview,
+  deleteReview,
   loadReviewsForBook,
   selectCurrentBookReviews,
 } from "../store/slices/reviewSlice";
 import {
   selectCurrentUser,
   selectIsLoggedIn,
+  selectIsAdmin,
 } from "../store/slices/authSlice";
 import { ArrowLeft, Star, AlertCircle, Edit3, Trash2 } from "lucide-react";
-import { selectIsAdmin } from "../store/slices/authSlice";
+import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 
 export default function BookDetailsView() {
   const { id } = useParams();
@@ -29,6 +31,7 @@ export default function BookDetailsView() {
 
   const [ratingInput, setRatingInput] = useState(5);
   const [commentInput, setCommentInput] = useState("");
+  const [reviewToDelete, setReviewToDelete] = useState(null);
 
   useEffect(() => {
     dispatch(loadReviewsForBook(Number(id)));
@@ -72,6 +75,13 @@ export default function BookDetailsView() {
 
     setCommentInput("");
     setRatingInput(5);
+  };
+
+  const handleConfirmDeleteReview = () => {
+    if (!reviewToDelete) return;
+
+    dispatch(deleteReview(reviewToDelete.id));
+    setReviewToDelete(null);
   };
 
   return (
@@ -237,39 +247,68 @@ export default function BookDetailsView() {
                 <p className="text-sm text-text-secondary">{t.noReviewsYet}</p>
               )}
 
-              {reviews.map((review) => (
-                <div
-                  key={review.id}
-                  className="bg-bg-card border-2 border-border-color shadow-md rounded p-6 transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-shadow-color"
-                >
-                  <div className="flex justify-between items-start gap-4 mb-3 flex-wrap">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded bg-bg-input border-2 border-border-color flex items-center justify-center font-bold text-text-primary">
-                        {review.username.charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <span className="font-semibold text-sm block text-text-primary">{review.username}</span>
-                        <div className="flex items-center gap-0.5 mt-0.5">
-                          {[1, 2, 3, 4, 5].map((num) => (
-                            <Star key={num} size={12}
-                              fill={num <= review.rating ? "currentColor" : "none"}
-                              style={{ color: num <= review.rating ? "var(--rating-color)" : "var(--text-muted)" }}
-                            />
-                          ))}
+              {reviews.map((review) => {
+                const canDeleteReview =
+                  currentUser &&
+                  (currentUser.username === review.username ||
+                    currentUser.role === "admin");
+
+                return (
+                  <div
+                    key={review.id}
+                    className="bg-bg-card border-2 border-border-color shadow-md rounded p-6 transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-shadow-color"
+                  >
+                    <div className="flex justify-between items-start gap-4 mb-3 flex-wrap">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded bg-bg-input border-2 border-border-color flex items-center justify-center font-bold text-text-primary">
+                          {review.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-sm block text-text-primary">{review.username}</span>
+                          <div className="flex items-center gap-0.5 mt-0.5">
+                            {[1, 2, 3, 4, 5].map((num) => (
+                              <Star key={num} size={12}
+                                fill={num <= review.rating ? "currentColor" : "none"}
+                                style={{ color: num <= review.rating ? "var(--rating-color)" : "var(--text-muted)" }}
+                              />
+                            ))}
+                          </div>
                         </div>
                       </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-text-muted">
+                          {new Date(review.creationTime).toLocaleDateString()}
+                        </span>
+                        {canDeleteReview && (
+                          <button
+                            type="button"
+                            onClick={() => setReviewToDelete(review)}
+                            className="w-8 h-8 rounded bg-bg-input border-2 border-border-color text-text-secondary hover:text-error-color hover:border-error-color flex items-center justify-center cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5"
+                            title={t.delete}
+                            aria-label={t.delete}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <span className="text-xs text-text-muted">
-                      {new Date(review.creationTime).toLocaleDateString()}
-                    </span>
+                    <p className="text-[0.95rem] text-text-secondary italic">"{review.comment}"</p>
                   </div>
-                  <p className="text-[0.95rem] text-text-secondary italic">"{review.comment}"</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
       </div>
+
+      <ConfirmDeleteModal
+        isOpen={reviewToDelete !== null}
+        onClose={() => setReviewToDelete(null)}
+        onConfirm={handleConfirmDeleteReview}
+        message={t.confirmDeleteReview}
+        cancelLabel={t.cancel}
+        confirmLabel={t.delete}
+      />
     </div>
   );
 }

@@ -79,10 +79,23 @@ const reviewSlice = createSlice({
         (review) => review.username === username,
       );
     },
+    deleteReview: (state, action) => {
+      const reviewId = action.payload;
+      state.allReviews = state.allReviews.filter(
+        (review) => review.id !== reviewId,
+      );
+      state.currentBookReviews = state.currentBookReviews.filter(
+        (review) => review.id !== reviewId,
+      );
+      state.myReviews = state.myReviews.filter(
+        (review) => review.id !== reviewId,
+      );
+      state.error = null;
+    },
   },
 });
 
-export const { loadReviewsForBook, addReview, loadMyReviews } =
+export const { loadReviewsForBook, addReview, loadMyReviews, deleteReview } =
   reviewSlice.actions;
 export const selectCurrentBookReviews = (state) => state.reviews.currentBookReviews;
 export const selectMyReviews = (state) => state.reviews.myReviews;
