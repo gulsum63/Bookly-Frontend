@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useApp } from "../context/AppContext";
 import { translations } from "../data/translations";
+import { deleteBook } from "../store/slices/bookSlice";
 import {
   addReview,
   deleteReview,
@@ -19,6 +20,7 @@ import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 
 export default function BookDetailsView() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { books, language } = useApp();
   const t = translations[language];
@@ -32,6 +34,7 @@ export default function BookDetailsView() {
   const [ratingInput, setRatingInput] = useState(5);
   const [commentInput, setCommentInput] = useState("");
   const [reviewToDelete, setReviewToDelete] = useState(null);
+  const [isDeleteBookModalOpen, setIsDeleteBookModalOpen] = useState(false);
 
   useEffect(() => {
     dispatch(loadReviewsForBook(Number(id)));
@@ -84,6 +87,12 @@ export default function BookDetailsView() {
     setReviewToDelete(null);
   };
 
+  const handleConfirmDeleteBook = () => {
+    dispatch(deleteBook(book.id));
+    setIsDeleteBookModalOpen(false);
+    navigate("/");
+  };
+
   return (
     <div className="flex flex-col w-full">
       <div className="flex justify-between items-center mb-6">
@@ -105,8 +114,8 @@ export default function BookDetailsView() {
               <span>{t.modifyBook}</span>
             </button>
             <button
-              className="border-2 border-error-color shadow-[2px_2px_0px_0px_var(--error-color)] rounded-sm bg-error-color text-white px-4 py-1.5 inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 font-bold text-sm"
-              onClick={() => {}}
+              className="border-2 border-danger-color shadow-[2px_2px_0px_0px_var(--danger-color)] rounded-sm bg-danger-color text-white px-4 py-1.5 inline-flex items-center gap-2 cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 font-bold text-sm"
+              onClick={() => setIsDeleteBookModalOpen(true)}
             >
               <Trash2 size={16} />
               <span className="hidden sm:inline">Delete</span>
@@ -283,7 +292,7 @@ export default function BookDetailsView() {
                           <button
                             type="button"
                             onClick={() => setReviewToDelete(review)}
-                            className="w-8 h-8 rounded bg-bg-input border-2 border-border-color text-text-secondary hover:text-error-color hover:border-error-color flex items-center justify-center cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5"
+                            className="w-8 h-8 rounded bg-bg-input border-2 border-border-color text-text-secondary hover:text-danger-color hover:border-danger-color flex items-center justify-center cursor-pointer transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5"
                             title={t.delete}
                             aria-label={t.delete}
                           >
@@ -306,6 +315,14 @@ export default function BookDetailsView() {
         onClose={() => setReviewToDelete(null)}
         onConfirm={handleConfirmDeleteReview}
         message={t.confirmDeleteReview}
+        cancelLabel={t.cancel}
+        confirmLabel={t.delete}
+      />
+      <ConfirmDeleteModal
+        isOpen={isDeleteBookModalOpen}
+        onClose={() => setIsDeleteBookModalOpen(false)}
+        onConfirm={handleConfirmDeleteBook}
+        message={t.confirmDeleteBook}
         cancelLabel={t.cancel}
         confirmLabel={t.delete}
       />

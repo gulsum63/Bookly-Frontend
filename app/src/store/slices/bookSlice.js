@@ -61,6 +61,10 @@ const bookSlice = createSlice({
       const newBook = { ...action.payload, id: Date.now() };
       state.items.push(newBook);
     },
+    deleteBook: (state, action) => {
+      const bookId = action.payload;
+      state.items = state.items.filter((book) => book.id !== bookId);
+    },
   },
 });
 
@@ -76,6 +80,7 @@ export const {
   clearFilters,
   setAllFilters,
   addBook,
+  deleteBook,
 } = bookSlice.actions;
 
 export const selectAllBooks = (state) => state.books.items;
