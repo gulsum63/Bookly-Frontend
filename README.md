@@ -2,13 +2,12 @@
 
 ## Group Members
 
-| Name                       | E-Mail                                  | Matriculation Number |
-| -------------------------- | --------------------------------------- | -------------------- |
-| David Knauer               | david.knauer@study.thws.de              | 5124063              |
-| Niklas Haase               | niklas.haase@study.thws.de              | 5124066              |
-| Augustin Tchoupou Gouonyim | augustin.tchoupougouonyim@study.thws.de | 5123107              |
-| Gülsüm Erboğa              | guelsuem.erboga@study.thws.de           | 5123071              |
-
+| Name                       |
+| -------------------------- | 
+| David Knauer               |             
+| Niklas Haase               |          
+| Augustin Tchoupou Gouonyim |
+| Gülsüm Erboğa              |
 ---
 
 ## Project Idea
